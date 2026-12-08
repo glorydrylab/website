@@ -173,7 +173,7 @@ window.I18N_KO = {
   "Translational Research Team": "중개 연구팀",
   "Students": "학생",
   "Alumni": "졸업생",
-  "International Fellows": "해외 연수자",
+  "International Alumni": "해외 연수 동문",
   "Current": "연수 중",
   "present": "현재",
   "Collaborators": "협력 기관",
