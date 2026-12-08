@@ -392,6 +392,55 @@
     }).join("") : '<p class="empty">Team members will appear here.</p>';
   }
 
+  /* ============================================================== ALUMNI */
+  /* Excel: Alumni tab. A small card per person: country badge, name, country and years. */
+  if ($("js-alumni")) {
+    var alumni = D.alumni || [];
+    var alumCard = function (a) {
+      var current = !a.end;
+      var years = a.start ? esc(a.start) + "–" + (current ? "<span>present</span>" : esc(a.end)) : "";
+      var meta = [a.role ? esc(a.role) : "", a.country ? esc(a.country) : "", years].filter(Boolean).join(" · ");
+      return '<li class="alum">' +
+        '<span class="alum-badge" aria-hidden="true">' + esc(a.code || initials(a.name)) + "</span>" +
+        '<div class="alum-text"><p class="alum-name">' + esc(a.name) + "</p>" +
+        (meta || current ? '<p class="alum-meta">' + meta +
+          (current ? ' <span class="chip alum-now">Current</span>' : "") + "</p>" : "") + "</div></li>";
+    };
+    $("js-alumni").innerHTML = (D.alumni_groups || []).map(function (g) {
+      var members = alumni.filter(function (a) { return a.group === g; });
+      return '<section class="block block--ruled" data-reveal><h2 class="block-title">' + esc(g) +
+        '<span class="team-count">' + members.length + "</span></h2>" +
+        '<ul class="alum-grid">' + members.map(alumCard).join("") + "</ul></section>";
+    }).join("");
+  }
+
+  /* ======================================================= COLLABORATORS */
+  /* Excel: Collaborators tab. Networks as logo cards, industry partners as name tags. */
+  if ($("js-collaborators")) {
+    var collab = D.collaborators || [];
+    var nets = collab.filter(function (c) { return c.type !== "industry"; });
+    var inds = collab.filter(function (c) { return c.type === "industry"; });
+    var wrapLink = function (c, cls, inner) {
+      return safeUrl(c.url)
+        ? '<a class="' + cls + '" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + inner + "</a>"
+        : '<div class="' + cls + '">' + inner + "</div>";
+    };
+    var netCard = function (c) {
+      var mark = c.logo
+        ? '<img src="' + esc(c.logo) + '" alt="' + esc(c.name) + '" loading="lazy">'
+        : '<span class="collab-word">' + esc(c.name) + "</span>";
+      return "<li>" + wrapLink(c, "collab-card", mark +
+        (c.full_name ? '<span class="collab-full">' + esc(c.full_name) + "</span>" : "")) + "</li>";
+    };
+    var indTag = function (c) { return "<li>" + wrapLink(c, "collab-tag", esc(c.name)) + "</li>"; };
+    $("js-collaborators").innerHTML = collab.length
+      ? '<section class="block block--ruled" data-reveal><h2 class="block-title">Collaborators</h2>' +
+        (nets.length ? '<h3 class="collab-sub">Research networks</h3><ul class="collab-grid">' + nets.map(netCard).join("") + "</ul>" : "") +
+        (inds.length ? '<h3 class="collab-sub">Industry partners</h3><ul class="collab-tags">' + inds.map(indTag).join("") + "</ul>" : "") +
+        "</section>"
+      : "";
+  }
+
   /* ======================================================== PUBLICATIONS */
   if ($("js-publications")) {
     var all = D.publications || [];

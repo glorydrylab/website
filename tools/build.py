@@ -273,6 +273,90 @@ def build_people(rows: list[dict]) -> tuple[list[dict], list[str]]:
     return people, teams
 
 
+COUNTRY_CODES = {
+    "korea": "KR", "south korea": "KR", "japan": "JP", "china": "CN", "taiwan": "TW", "hong kong": "HK",
+    "philippines": "PH", "vietnam": "VN", "thailand": "TH", "indonesia": "ID", "malaysia": "MY",
+    "singapore": "SG", "india": "IN", "pakistan": "PK", "bangladesh": "BD", "nepal": "NP", "sri lanka": "LK",
+    "mongolia": "MN", "kazakhstan": "KZ", "uzbekistan": "UZ", "saudi arabia": "SA", "united arab emirates": "AE",
+    "uae": "AE", "qatar": "QA", "kuwait": "KW", "oman": "OM", "jordan": "JO", "lebanon": "LB", "iran": "IR",
+    "iraq": "IQ", "turkey": "TR", "türkiye": "TR", "egypt": "EG", "tanzania": "TZ", "kenya": "KE",
+    "ethiopia": "ET", "nigeria": "NG", "ghana": "GH", "uganda": "UG", "rwanda": "RW", "south africa": "ZA",
+    "morocco": "MA", "tunisia": "TN", "united states": "US", "usa": "US", "canada": "CA", "mexico": "MX",
+    "brazil": "BR", "united kingdom": "GB", "uk": "GB", "germany": "DE", "france": "FR", "italy": "IT",
+    "spain": "ES", "australia": "AU", "new zealand": "NZ",
+}
+
+
+def country_code(country: str) -> str:
+    c = country.strip()
+    if not c:
+        return ""
+    if c.casefold() in COUNTRY_CODES:
+        return COUNTRY_CODES[c.casefold()]
+    words = [w for w in re.split(r"[\s\-]+", c) if w]
+    return (words[0][0] + words[1][0] if len(words) > 1 else c[:2]).upper()
+
+
+def year(v: str) -> str:
+    m = re.search(r"\d{4}", v or "")
+    return m.group(0) if m else (v or "").strip()
+
+
+def build_alumni(rows: list[dict]) -> tuple[list[dict], list[str]]:
+    alumni, groups = [], []
+    for r in rows:
+        name = r.get("name", "")
+        if not name:
+            warn(f"Alumni row {r['_row']}: 'name' is empty - skipped")
+            continue
+        group = r.get("group", "") or "Alumni"
+        if group not in groups:
+            groups.append(group)
+        country = r.get("country", "")
+        alumni.append({
+            "name": name, "country": country, "code": country_code(country),
+            "start": year(r.get("start", "")), "end": year(r.get("end", "")),
+            "role": r.get("role", ""), "group": group,
+        })
+    return alumni, groups
+
+
+def build_collaborators(rows: list[dict]) -> list[dict]:
+    folder = IMAGES / "collaborators"
+    files = sorted(p for p in folder.iterdir() if is_image(p)) if folder.is_dir() else []
+    by_key = {norm_key(p.stem): p for p in files}
+    by_name = {norm_key(p.name): p for p in files}
+    used: set[Path] = set()
+    out = []
+    for r in rows:
+        name = r.get("name", "")
+        if not name:
+            warn(f"Collaborators row {r['_row']}: 'name' is empty - skipped")
+            continue
+        kind = "industry" if r.get("type", "").strip().lower().startswith("ind") else "network"
+        logo = None
+        explicit = r.get("logo", "")
+        if explicit:
+            logo = by_name.get(norm_key(explicit)) or by_key.get(norm_key(Path(explicit).stem))
+            if logo is None:
+                warn(f"Collaborators row {r['_row']} ({name}): logo '{explicit}' not found in images/collaborators")
+        if logo is None:
+            logo = by_key.get(norm_key(name))
+        img = None
+        if logo is not None:
+            used.add(logo)
+            img = emit_image(logo, "collaborators", 480)
+        url = r.get("url", "")
+        out.append({
+            "name": name, "full_name": r.get("full_name", ""), "type": kind,
+            "logo": img["src"] if img else "", "url": url if re.match(r"^https?://", url) else "",
+        })
+    for p in files:
+        if p not in used:
+            warn(f"images/collaborators/{p.name} does not match any name in the Collaborators sheet")
+    return out
+
+
 def build_publications(rows: list[dict]) -> list[dict]:
     pubs = []
     for r in rows:
@@ -419,6 +503,7 @@ def main() -> int:
     OUT.mkdir(parents=True)
 
     people_rows = pub_rows = news_rows = ms_rows = trial_rows = setting_rows = []
+    alumni_rows = collab_rows = []
     book = find_workbook()
     if book is not None:
         try:
@@ -426,6 +511,10 @@ def main() -> int:
 
             wb = load_workbook(book, data_only=True)
             people_rows = read_sheet(wb, "People")
+            # optional tabs: an older Excel file without them still builds, with no warning
+            sheet_names = {s.title.strip().lower() for s in wb.worksheets}
+            alumni_rows = read_sheet(wb, "Alumni") if "alumni" in sheet_names else []
+            collab_rows = read_sheet(wb, "Collaborators") if "collaborators" in sheet_names else []
             pub_rows = read_sheet(wb, "Publications")
             news_rows = read_sheet(wb, "News")
             ms_rows = read_sheet(wb, "Milestones")
@@ -438,6 +527,8 @@ def main() -> int:
 
     settings = {r["key"]: r.get("value", "") for r in setting_rows if r.get("key")}
     people, teams = build_people(people_rows)
+    alumni, alumni_groups = build_alumni(alumni_rows)
+    collaborators = build_collaborators(collab_rows)
     publications = build_publications(pub_rows)
     news = build_news(news_rows)
     gallery = build_gallery()
@@ -459,6 +550,7 @@ def main() -> int:
                     "presentation": r.get("presentation", ""), "publication": r.get("publication", "")}
                    for r in trial_rows if r.get("code")],
         "people": people, "teams": teams,
+        "alumni": alumni, "alumni_groups": alumni_groups, "collaborators": collaborators,
         "publications": publications, "news": news, "gallery": gallery,
     }
 
@@ -479,6 +571,8 @@ def main() -> int:
     photos = sum(len(a["photos"]) for a in gallery)
     with_photo = sum(1 for p in people if p["photo"])
     print(f"\n  people        {len(people)}  ({with_photo} with a photo)")
+    print(f"  alumni        {len(alumni)}")
+    print(f"  collaborators {len(collaborators)}  ({sum(1 for c in collaborators if c['logo'])} with a logo)")
     print(f"  publications  {len(publications)}")
     print(f"  news          {len(news)}")
     print(f"  gallery       {len(gallery)} album(s), {photos} photo(s)")

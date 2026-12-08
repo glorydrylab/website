@@ -349,6 +349,28 @@ input, select { font: inherit; color: inherit; }
 .team-links a:hover { text-decoration: underline; }
 .team-links .orcid { padding: .2rem .65rem; border-radius: 999px; color: #fff; background: #a6ce39; font-size: .72rem; }
 .team-links .orcid:hover { background: #8fb52e; text-decoration: none; }
+/* alumni (Excel: Alumni tab) */
+.alum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.alum { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1.1rem 1.25rem; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: #fff; }
+.alum-badge { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: .8rem; color: #fff; background: var(--ink); font-size: .78rem; font-weight: 700; letter-spacing: .04em; }
+.alum-name { margin: 0; color: #111827; font-size: 1rem; font-weight: 700; line-height: 1.35; }
+.alum-now { margin-left: .35rem; vertical-align: 1px; }
+#js-alumni:not(:empty), #js-collaborators:not(:empty) { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+.alum-meta { margin: .2rem 0 0; color: var(--muted); font-size: .88rem; }
+
+/* collaborators (Excel: Collaborators tab) */
+.collab-sub { margin: 0 0 1rem; color: var(--text); font-size: 1.05rem; font-weight: 700; }
+.collab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0 0 2.5rem; padding: 0; list-style: none; }
+.collab-grid:last-child { margin-bottom: 0; }
+.collab-card { display: flex; height: 100%; min-height: 8.5rem; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; padding: 1.25rem 1rem; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: #fff; text-align: center; transition: border-color .25s ease, box-shadow .25s ease; }
+a.collab-card:hover { border-color: #a9d8c9; box-shadow: var(--shadow-hover); }
+.collab-card img { max-width: 75%; max-height: 3.6rem; object-fit: contain; }
+.collab-word { color: var(--ink); font-size: 1.6rem; font-weight: 800; letter-spacing: .04em; }
+.collab-full { color: var(--muted); font-size: .8rem; line-height: 1.35; }
+.collab-tags { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.collab-tag { display: inline-block; padding: .5rem 1rem; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text); background: var(--bg-alt); font-size: .92rem; font-weight: 600; white-space: nowrap; }
+a.collab-tag:hover { border-color: #a9d8c9; color: var(--teal); }
+
 .team-count { margin-left: .6rem; color: var(--muted-2); font-family: var(--sans); font-size: .8rem; font-weight: 700; letter-spacing: .08em; vertical-align: middle; }
 
 /* -------------------------------------------------------------- research */
@@ -460,6 +482,8 @@ input, select { font: inherit; color: inherit; }
 @media (max-width: 1100px) {
   .team-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pi-grid { grid-template-columns: 1fr; }
+  .alum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collab-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .section-head { display: block; }
@@ -500,6 +524,11 @@ input, select { font: inherit; color: inherit; }
   .pi-card .pi-photo { width: 6.5rem; }
   .team-photo { width: 6.5rem; font-size: 1.7rem; }
   .team-name { font-size: .98rem; }
+  .alum-grid { grid-template-columns: 1fr; gap: .6rem; }
+  .alum { padding: .9rem 1rem; }
+  .collab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .collab-card { min-height: 7rem; }
+  .collab-tag { padding: .4rem .85rem; font-size: .85rem; }
   .photo-grid, .photo-grid--preview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
   .footer-top { flex-direction: column; }
   .footer-bottom { flex-direction: column; }
