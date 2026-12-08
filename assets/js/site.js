@@ -541,15 +541,39 @@
     if (!albums.length) {
       $("js-gallery").innerHTML = '<p class="empty">Photos are coming soon.</p>';
     } else {
-      var offset = 0;
-      $("js-gallery").innerHTML = albums.map(function (a) {
-        var html = '<section class="album" data-reveal><div class="album-head"><h2>' + esc(a.title) + "</h2>" +
-          '<span class="album-meta">' + (a.date ? esc((isKo && translateText(a.date)) || a.date) + " · " : "") + countLabel(a.photos.length, "photo", "장") + "</span></div>" +
-          '<div class="photo-grid">' + a.photos.map(function (p, i) { return photoButton(p, offset + i); }).join("") + "</div></section>";
-        offset += a.photos.length;
-        return html;
+      /* Albums grouped by year (newest first), one card per album: cover photo, title, date, photo count.
+         A click opens that album in the photo viewer. Albums with no date go last under "Other". */
+      var albumCard = function (a, ai) {
+        var cover = a.photos[0] || {};
+        var title = String(a.title || "").replace(/_/g, " ");
+        var date = a.date ? esc((isKo && translateText(a.date)) || a.date) : "";
+        var many = a.photos.length > 1;
+        return '<li class="album-card"><button class="album-cover" type="button" data-album="' + ai + '" aria-label="' + esc(title) + '">' +
+          '<img src="' + esc(cover.thumb || cover.src || "") + '" alt="" loading="lazy"' +
+          (cover.w ? ' width="' + cover.w + '" height="' + cover.h + '"' : "") + ">" +
+          (many ? '<span class="album-count">' + countLabel(a.photos.length, "photo", "장") + "</span>" : "") + "</button>" +
+          '<div class="album-info"><h3 class="album-title">' + esc(title) + "</h3>" +
+          (date ? '<p class="album-date">' + date + "</p>" : "") + "</div></li>";
+      };
+      var years = [], byYear = {};
+      albums.forEach(function (a, ai) {
+        var m = /\b(\d{4})\b/.exec(a.date || "");
+        var y = m ? m[1] : "Other";
+        if (!byYear[y]) { byYear[y] = []; years.push(y); }
+        byYear[y].push(albumCard(a, ai));
+      });
+      years.sort(function (x, y) { return x === "Other" ? 1 : y === "Other" ? -1 : Number(y) - Number(x); });
+      $("js-gallery").innerHTML = years.map(function (y) {
+        return '<section class="album-year" data-reveal><h2 class="album-year-title">' + esc(y) +
+          '<span class="team-count">' + byYear[y].length + "</span></h2>" +
+          '<ul class="album-grid">' + byYear[y].join("") + "</ul></section>";
       }).join("");
-      bindPhotos($("js-gallery"), allPhotos);
+      $("js-gallery").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-album]");
+        if (!btn) return;
+        var a = albums[Number(btn.getAttribute("data-album"))];
+        if (a && a.photos.length) openLightbox(a.photos.map(function (p) { return { src: p.src, thumb: p.thumb, w: p.w, h: p.h, caption: p.caption, album: a.title }; }), 0, btn);
+      });
     }
   }
 

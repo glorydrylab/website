@@ -256,6 +256,20 @@ input, select { font: inherit; color: inherit; }
 .album-head h2 { color: #102a36; font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 400; letter-spacing: .005em; line-height: 1.15; }
 .album-meta { color: var(--muted-2); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 
+/* gallery page: albums grouped by year, one card per album */
+.album-year { padding-top: 1.25rem; border-top: 1px solid var(--line-2); }
+.album-year + .album-year { margin-top: clamp(3rem, 6vw, 4.5rem); }
+.album-year-title { margin-bottom: 1.5rem; color: #102a36; font-family: var(--serif); font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 400; line-height: 1.15; }
+.album-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 1.75rem); margin: 0; padding: 0; list-style: none; }
+.album-card { display: flex; flex-direction: column; }
+.album-cover { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-sm); background: #e8eeeb; aspect-ratio: 4 / 3; cursor: zoom-in; box-shadow: var(--shadow); }
+.album-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+.album-cover:hover img, .album-cover:focus-visible img { transform: scale(1.04); }
+.album-count { position: absolute; right: .75rem; bottom: .75rem; padding: .3rem .7rem; border-radius: 999px; color: #fff; background: rgba(3, 19, 30, .72); font-size: .75rem; font-weight: 700; }
+.album-info { padding: 1rem .15rem 0; }
+.album-title { margin: 0; color: #102a36; font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 400; line-height: 1.25; }
+.album-date { margin: .35rem 0 0; color: var(--muted-2); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
 .lightbox { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 3.5rem 1rem 4.5rem; background: rgba(3, 19, 30, .95); }
 .lightbox.is-open { display: flex; }
 .lightbox img { max-width: 100%; max-height: 100%; border-radius: .5rem; object-fit: contain; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
@@ -482,6 +496,7 @@ a.collab-tag:hover { border-color: #a9d8c9; color: var(--teal); }
 @media (max-width: 1100px) {
   .team-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pi-grid { grid-template-columns: 1fr; }
+  .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .alum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .collab-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -529,6 +544,7 @@ a.collab-tag:hover { border-color: #a9d8c9; color: var(--teal); }
   .collab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
   .collab-card { min-height: 7rem; }
   .collab-tag { padding: .4rem .85rem; font-size: .85rem; }
+  .album-grid { grid-template-columns: 1fr; }
   .photo-grid, .photo-grid--preview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
   .footer-top { flex-direction: column; }
   .footer-bottom { flex-direction: column; }
