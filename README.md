@@ -40,7 +40,7 @@ GitHub에 파일을 올리면 1~2분 뒤 홈페이지에 자동으로 반영됩�
 | **Milestones** | 연구팀 연혁 | 홈 화면 Milestones |
 | **Trials** | 연구자 주도 임상시험 | Research 페이지 |
 | **Settings** | 홈 화면 문구, 주소, 이메일, 전화 | 여러 곳 |
-| **Alumni** | 졸업생 | People 페이지 |
+| **Alumni** | 해외연수 | People 페이지 |
 | **Collaborators** | 협력 기관 | People 페이지 |
 
 ### 공통 규칙
@@ -82,7 +82,7 @@ GitHub에 파일을 올리면 1~2분 뒤 홈페이지에 자동으로 반영됩�
 
 ### Alumni 탭
 
-- `group` 은 꼭 채워 주세요 (예: International Fellows). 비워 두면 `Alumni` 로 묶여,
+- `group` 은 꼭 채워 주세요 (예: International Alumni). 비워 두면 `Alumni` 로 묶여,
   People 탭의 졸업·퇴직 구성원(team = Alumni)과 제목이 겹칩니다.
 - `group` 에 새 이름을 적으면 새 묶음이 만들어집니다. 묶음 순서는 엑셀에 처음 나온 순서입니다.
 - 새 묶음 이름의 한국어 번역은 `assets/js/i18n-ko.js` 에 한 줄을 추가합니다. 예) `"Visiting Scholars": "방문 연구자",`
