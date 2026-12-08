@@ -16,6 +16,7 @@ GitHub에 파일을 올리면 1~2분 뒤 홈페이지에 자동으로 반영됩�
 | 홈 화면 배경 사진 | `images/hero/` | [폴더 열기](images/hero) · [올리기](https://github.com/glorydrylab/website/upload/main/images/hero) |
 | Research 페이지 사진 | `images/research/` | [폴더 열기](images/research) · [올리기](https://github.com/glorydrylab/website/upload/main/images/research) |
 | 소식에 붙는 사진 | `images/news/` | [폴더 열기](images/news) · [올리기](https://github.com/glorydrylab/website/upload/main/images/news) |
+| 협력 기관 로고| `images/collaborators` | [폴더 열기](images/collaborators) · [올리기](https://github.com/glorydrylab/website/upload/main/images/collaborators)|
 
 이 안내서 본문에 회색 글씨로 적힌 `images/people/` 같은 경로는 이름만 적어 둔 것이라 눌러도 이동하지 않습니다.
 폴더로 들어가려면 위 표의 바로가기를 쓰거나, 저장소 첫 화면 맨 위의 파일 목록에서 `images` 를 누르세요.
@@ -39,6 +40,8 @@ GitHub에 파일을 올리면 1~2분 뒤 홈페이지에 자동으로 반영됩�
 | **Milestones** | 연구팀 연혁 | 홈 화면 Milestones |
 | **Trials** | 연구자 주도 임상시험 | Research 페이지 |
 | **Settings** | 홈 화면 문구, 주소, 이메일, 전화 | 여러 곳 |
+| **Alumni** | 졸업생 | People 페이지 |
+| **Collaborators** | 협력 기관 | People 페이지 |
 
 ### 공통 규칙
 
@@ -76,6 +79,21 @@ GitHub에 파일을 올리면 1~2분 뒤 홈페이지에 자동으로 반영됩�
 
 `value` 칸만 고칩니다. `email`, `phone` 을 채우면 Contact 페이지에 이메일·전화 칸이 생깁니다.
 이메일이 여러 개면 `email` 칸 안에서 **Alt + Enter** 로 줄을 바꿔 적습니다.
+
+### Alumni 탭
+
+- `group` 은 꼭 채워 주세요 (예: International Fellows). 비워 두면 `Alumni` 로 묶여,
+  People 탭의 졸업·퇴직 구성원(team = Alumni)과 제목이 겹칩니다.
+- `group` 에 새 이름을 적으면 새 묶음이 만들어집니다. 묶음 순서는 엑셀에 처음 나온 순서입니다.
+- 새 묶음 이름의 한국어 번역은 `assets/js/i18n-ko.js` 에 한 줄을 추가합니다. 예) `"Visiting Scholars": "방문 연구자",`
+- `end` 칸을 비워 두면 `Current` 로 표시됩니다.
+
+### Collaborators 탭
+
+- `type` 에 `Network` 를 적으면 카드로, `Industry` 를 적으면 이름 태그로 표시됩니다.
+- `full_name` 에 정식 이름을 적으면 카드 아래에 작게 표시됩니다 (Network 만).
+- `logo` 에는 `images/collaborators` 폴더에 올린 로고의 파일 이름을 적습니다. 파일 이름이 `name` 과 같으면 비워 둬도 자동으로 연결됩니다. 로고가 없으면 이름이 글자로 표시됩니다.
+- `url` 에 홈페이지 주소를 넣으면 카드나 태그를 눌렀을 때 새 탭으로 이동합니다. `https://` 로 시작하는 전체 주소를 적어 주세요.
 
 ---
 
@@ -130,6 +148,11 @@ images/gallery/
 이 폴더를 만들고 로고 파일 한 개를 올리면 홈 화면 제목 위에 표시됩니다.
 연세대·세브란스 공식 로고는 기관 CI 사용 지침을 따라야 하니, 담당 부서에 확인한 뒤 올리세요.
 
+### 협력 기관 로고 - `images/collaborators`
+
+엑셀 Collaborators 탭의 `name` 과 같은 이름으로 로고 파일을 올리면, 글자 대신 로고가 표시됩니다(Network 기관만).
+로그 사용 확인이 필요한 경우, 확인한 뒤 올리세요.
+
 ---
 
 ## 3. 반영이 안 될 때
@@ -156,7 +179,7 @@ images/gallery/
 ```
 content/glory-content.xlsx   ★ 내용 (엑셀)
 images/                      ★ 사진
-  people/  gallery/  hero/  research/  news/
+  people/  gallery/  hero/  research/  news/  collaborators/ 
 
 index.html                   홈
 research.html                Research (Clinical / Translational)
