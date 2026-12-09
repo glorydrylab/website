@@ -544,16 +544,43 @@
       /* Albums grouped by year (newest first), one card per album: cover photo, title, date, photo count.
          A click opens that album in the photo viewer. Albums with no date go last under "Other". */
       var albumCard = function (a, ai) {
-        var cover = a.photos[0] || {};
         var title = String(a.title || "").replace(/_/g, " ");
         var date = a.date ? esc((isKo && translateText(a.date)) || a.date) : "";
-        var many = a.photos.length > 1;
-        return '<li class="album-card"><button class="album-cover" type="button" data-album="' + ai + '" aria-label="' + esc(title) + '">' +
-          '<img src="' + esc(cover.thumb || cover.src || "") + '" alt="" loading="lazy"' +
-          (cover.w ? ' width="' + cover.w + '" height="' + cover.h + '"' : "") + ">" +
-          (many ? '<span class="album-count">' + countLabel(a.photos.length, "photo", "장") + "</span>" : "") + "</button>" +
+        var n = a.photos.length, many = n > 1;
+        var slides = a.photos.map(function (p, pi) {
+          return '<button class="album-slide' + (pi === 0 ? " is-active" : "") + '" type="button" data-album="' + ai + '" data-index="' + pi + '"' +
+            (pi === 0 ? "" : ' tabindex="-1" aria-hidden="true"') + ' aria-label="' + esc(title) + (many ? " " + (pi + 1) + " / " + n : "") + '">' +
+            '<img src="' + esc(p.thumb || p.src || "") + '" alt="" loading="lazy"' +
+            (p.w ? ' width="' + p.w + '" height="' + p.h + '"' : "") + "></button>";
+        }).join("");
+        var controls = many
+          ? '<button class="album-nav album-prev" type="button" data-step="-1" aria-label="' + esc(T("Previous photo")) + '">' + ARROW_L + "</button>" +
+            '<button class="album-nav album-next" type="button" data-step="1" aria-label="' + esc(T("Next photo")) + '">' + ARROW_R + "</button>" +
+            '<span class="album-count" aria-live="polite"><span class="album-current">1</span> / ' + n + "</span>" +
+            '<span class="album-dots" aria-hidden="true">' + a.photos.map(function (_, pi) {
+              return '<i class="' + (pi === 0 ? "is-active" : "") + '"></i>';
+            }).join("") + "</span>"
+          : "";
+        return '<li class="album-card"><div class="album-carousel" data-current="0">' +
+          '<div class="album-track">' + slides + "</div>" + controls + "</div>" +
           '<div class="album-info"><h3 class="album-title">' + esc(title) + "</h3>" +
           (date ? '<p class="album-date">' + date + "</p>" : "") + "</div></li>";
+      };
+      var goTo = function (carousel, i) {
+        var slides = carousel.querySelectorAll(".album-slide");
+        var n = slides.length;
+        i = (i + n) % n;
+        carousel.setAttribute("data-current", i);
+        carousel.querySelector(".album-track").style.transform = "translateX(" + (-100 * i) + "%)";
+        slides.forEach(function (s, si) {
+          var on = si === i;
+          s.classList.toggle("is-active", on);
+          if (on) { s.removeAttribute("tabindex"); s.removeAttribute("aria-hidden"); }
+          else { s.setAttribute("tabindex", "-1"); s.setAttribute("aria-hidden", "true"); }
+        });
+        carousel.querySelectorAll(".album-dots i").forEach(function (d, di) { d.classList.toggle("is-active", di === i); });
+        var cur = carousel.querySelector(".album-current");
+        if (cur) cur.textContent = i + 1;
       };
       var years = [], byYear = {};
       albums.forEach(function (a, ai) {
@@ -563,16 +590,43 @@
         byYear[y].push(albumCard(a, ai));
       });
       years.sort(function (x, y) { return x === "Other" ? 1 : y === "Other" ? -1 : Number(y) - Number(x); });
-      $("js-gallery").innerHTML = years.map(function (y) {
+      var root = $("js-gallery");
+      root.innerHTML = years.map(function (y) {
         return '<section class="album-year" data-reveal><h2 class="album-year-title">' + esc(y) +
           '<span class="team-count">' + byYear[y].length + "</span></h2>" +
           '<ul class="album-grid">' + byYear[y].join("") + "</ul></section>";
       }).join("");
-      $("js-gallery").addEventListener("click", function (e) {
+      root.addEventListener("click", function (e) {
+        var nav = e.target.closest("[data-step]");
+        if (nav) {
+          var c = nav.closest(".album-carousel");
+          goTo(c, Number(c.getAttribute("data-current")) + Number(nav.getAttribute("data-step")));
+          return;
+        }
         var btn = e.target.closest("[data-album]");
         if (!btn) return;
         var a = albums[Number(btn.getAttribute("data-album"))];
-        if (a && a.photos.length) openLightbox(a.photos.map(function (p) { return { src: p.src, thumb: p.thumb, w: p.w, h: p.h, caption: p.caption, album: a.title }; }), 0, btn);
+        if (a && a.photos.length) openLightbox(a.photos.map(function (p) { return { src: p.src, thumb: p.thumb, w: p.w, h: p.h, caption: p.caption, album: a.title }; }), Number(btn.getAttribute("data-index")) || 0, btn);
+      });
+      root.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        var c = e.target.closest(".album-carousel");
+        if (!c || !c.querySelector(".album-nav")) return;
+        e.preventDefault();
+        goTo(c, Number(c.getAttribute("data-current")) + (e.key === "ArrowRight" ? 1 : -1));
+        c.querySelector(".album-slide.is-active").focus();
+      });
+      var sx = null, sy = null;
+      root.addEventListener("touchstart", function (e) {
+        if (!e.target.closest(".album-carousel")) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      }, { passive: true });
+      root.addEventListener("touchend", function (e) {
+        var c = e.target.closest(".album-carousel");
+        if (sx === null || !c || !c.querySelector(".album-nav")) { sx = null; return; }
+        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) goTo(c, Number(c.getAttribute("data-current")) + (dx < 0 ? 1 : -1));
+        sx = null;
       });
     }
   }
